@@ -1,0 +1,900 @@
+// Stato Globale
+const state = {
+    passengers: [
+        { id: 1, name: 'Matteo', emoji: '🧑🏻‍🦱', image: './assets/matteo_cartoon.png', completed: false, missionId: 'quiz' },
+        { id: 2, name: 'Valentina', emoji: '👩🏻', image: './assets/valentina_cartoon.png', completed: false, missionId: 'sfogliatelle' },
+        { id: 3, name: 'Luca', emoji: '🧑🏻', completed: false, missionId: 'cruciverba' },
+        { id: 4, name: 'Giulia', emoji: '👩🏼', completed: false, missionId: 'valuta' },
+        { id: 5, name: 'Marco', emoji: '🧔🏻‍♂️', completed: false, missionId: 'placeholder' },
+        { id: 6, name: 'Elena', emoji: '👩🏻‍🦰', completed: false, missionId: 'placeholder' },
+        { id: 7, name: 'Andrea', emoji: '👱🏻‍♂️', completed: false, missionId: 'placeholder' },
+        { id: 8, name: 'Chiara', emoji: '👱🏻‍♀️', completed: false, missionId: 'placeholder' }
+    ],
+    selectedPassengerId: null
+};
+
+// Helper per Avatar
+function getAvatarHTML(passenger, customStyle = "") {
+    if (passenger.image) {
+        return `<img src="${passenger.image}" alt="${passenger.name}" style="width:100%; height:100%; object-fit:cover; border-radius:50%; ${customStyle}">`;
+    }
+    return `<span style="${customStyle}">${passenger.emoji}</span>`;
+}
+
+// Referenze DOM
+const elements = {
+    passengerList: document.getElementById('passenger-list'),
+    missionContainer: document.getElementById('mission-container'),
+    finalScreen: document.getElementById('final-screen')
+};
+
+// Inizializzazione
+function init() {
+    renderPassengers();
+
+    // Gestione Splash Screen PickMe
+    setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.style.display = 'none';
+                document.getElementById('main-app').classList.remove('hidden');
+            }, 500); // tempo per la transizione css opacity
+        }
+    }, 1500);
+}
+
+// Rendering lista passeggeri
+function renderPassengers() {
+    elements.passengerList.innerHTML = '';
+    
+    // Nel nuovo design PickMe mostriamo tutti i passeggeri
+    state.passengers.forEach(passenger => {
+        const card = document.createElement('div');
+        
+        let cardClass = 'passenger-card';
+        if (state.selectedPassengerId === passenger.id) cardClass += ' active';
+        if (passenger.completed) cardClass += ' aboard';
+        
+        card.className = cardClass;
+        
+        // Se non è completato, la card è cliccabile e seleziona la missione
+        if (!passenger.completed) {
+            card.onclick = () => selectPassenger(passenger.id);
+        }
+        
+        card.innerHTML = `
+            <div class="p-avatar" style="overflow:hidden;">${getAvatarHTML(passenger)}</div>
+            <div class="p-info">
+                <div class="p-name">${passenger.name}</div>
+                <div class="p-sub">Destinazione: Festa di Laurea 🎓</div>
+            </div>
+            <div class="p-badge">${passenger.completed ? '✅ Aboard!' : 'PICK ME 🛺'}</div>
+        `;
+        
+        elements.passengerList.appendChild(card);
+    });
+
+    // Controllo fine globale
+    if (state.passengers.every(p => p.completed)) {
+        setTimeout(showFinalScreen, 1000); // 1 sec di delay prima globale
+    }
+}
+
+// Selezione passeggero
+function selectPassenger(id) {
+    if (state.selectedPassengerId === id) return; // Già selezionato
+    
+    state.selectedPassengerId = id;
+    renderPassengers(); // Ri-renderizza per aggiornare classe 'active'
+    
+    const passenger = state.passengers.find(p => p.id === id);
+    loadMission(passenger);
+}
+
+// ==========================================
+// MISSION LOGIC
+// ==========================================
+
+// --- QUIZ (Mission 1) ---
+const quizData = [
+    { text: "Il clacson è uno strumento di cortesia per avvisare di un sorpasso?", correct: true },
+    { text: "Se sono in curva in montagna con doppia corsia posso sorpassare?", correct: true },
+    { text: "I pullman hanno un limite di velocità di 80 km orari?", correct: false },
+    { text: "Se un pedone sta per attraversare devo fermarmi?", correct: false },
+    { text: "L'inversione a U può essere eseguita in qualunque posto?", correct: true }
+];
+let currentQuizIndex = 0;
+let quizErrors = 0;
+
+function renderQuiz() {
+    const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+    if (!passenger) return;
+
+    if (currentQuizIndex >= quizData.length) {
+        // Quiz finito (5 domande)
+        // Massimo 1 errore consentito (quindi errori <= 1)
+        const passed = quizErrors <= 1;
+        
+        let title = passed ? "🎉 Patente Ottenuta!" : "😱 Bocciati!";
+        let msg = passed 
+            ? `Siete un team perfetto! Errori commessi: <strong>${quizErrors}</strong> / 1 max.`
+            : `Avete fatto <strong>${quizErrors}</strong> errori (massimo 1 consentito). Riprova!`;
+
+        if (!passed) {
+             document.getElementById('quiz-content').innerHTML = `
+                <h2 class="cartoon-text text-error" style="font-size:2.5rem; margin-bottom:1rem;">${title}</h2>
+                <p style="font-size:1.2rem;">${msg}</p>
+                <button class="complete-btn" style="background:#2196F3; margin-top:20px;" onclick="resetQuiz()">Riprova Quiz</button>
+             `;
+             return;
+        }
+        
+        showMissionOutro(title, msg, true, passenger);
+        return;
+    }
+
+    // Turno: le domande pari (0, 2, 4) sono per Giorgia, le dispari (1, 3) per lo sfidante
+    const isGiorgiaTurn = currentQuizIndex % 2 === 0;
+    const currentAvatar = isGiorgiaTurn ? '👸🏻' : passenger.emoji;
+    const currentName = isGiorgiaTurn ? 'Giorgia' : passenger.name;
+
+    const q = quizData[currentQuizIndex];
+    document.getElementById('quiz-content').innerHTML = `
+        <div class="quiz-progress">
+            <div class="quiz-progress-bar" style="width: ${(currentQuizIndex / quizData.length) * 100}%"></div>
+        </div>
+        <div class="quiz-turn-indicator" style="text-align:center; margin-bottom:1rem;">
+            <div style="font-size:3rem; margin-bottom:0.5rem;">${currentAvatar}</div>
+            <h3 class="cartoon-text" style="color:var(--color-blue); text-shadow:none;">Tocca a ${currentName}!</h3>
+        </div>
+        <div class="quiz-question-card">
+            <div class="quiz-question-text">${q.text}</div>
+            <div class="quiz-buttons">
+                <button class="btn-tf btn-true" onclick="answerQuiz(true)">VERO</button>
+                <button class="btn-tf btn-false" onclick="answerQuiz(false)">FALSO</button>
+            </div>
+        </div>
+    `;
+}
+
+function answerQuiz(answer) {
+    if (answer !== quizData[currentQuizIndex].correct) {
+        quizErrors++;
+    }
+    currentQuizIndex++;
+    renderQuiz();
+}
+
+function resetQuiz() {
+    currentQuizIndex = 0;
+    quizErrors = 0;
+    renderQuiz();
+}
+
+// --- SFIDA SFOGLIATELLE (Mission 2) ---
+function chooseSfogliatella(choice) {
+    document.getElementById('sfogliatelle-content').innerHTML = `
+        <div style="text-align:center; font-size:4rem; animation:popOut 0.5s reverse;">😋</div>
+        <h2 class="cartoon-text" style="color:var(--color-orange); text-align:center;">Ottima scelta! (${choice})</h2>
+        <p style="text-align:center; margin-top:1rem;">Hai fatto il pieno di energie per il viaggio.</p>
+    `;
+    document.getElementById('btn-complete-mission').disabled = false;
+}
+
+// --- CRUCIVERBA (Mission 3) ---
+const crosswordGrid = [
+    ['S', 'P', 'A', 'D', 'A', ' '],
+    [' ', 'A', ' ', ' ', ' ', ' '],
+    ['T', 'L', 'K', 'T', 'U', 'K'], // 'PALMA' verticale incrocia 'SPADA' e 'TUKTUK'? Facciamo un layout semplice.
+    [' ', 'M', ' ', ' ', ' ', ' '],
+    [' ', 'A', ' ', ' ', ' ', ' ']
+];
+// Semplifichiamo per la demo: 3 parole indipendenti o incroci facili.
+// Orizzontali: SPADA (0,0), TUKTUK (2,0). Verticali: PALMA (0,1).
+const cwSolution = [
+    ['S','P','A','D','A',' '],
+    [' ','A',' ',' ',' ',' '],
+    ['T','U','K','T','U','K'],
+    [' ','M',' ',' ',' ',' '],
+    [' ','A',' ',' ',' ',' ']
+];
+
+function renderCrossword() {
+    const cwContainer = document.getElementById('cw-grid');
+    cwContainer.innerHTML = '';
+    
+    for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 6; c++) {
+            const char = cwSolution[r][c];
+            if (char === ' ') {
+                cwContainer.innerHTML += `<div class="cw-cell empty"></div>`;
+            } else {
+                cwContainer.innerHTML += `<input type="text" class="cw-cell input-cell" data-r="${r}" data-c="${c}" maxlength="1" onkeyup="this.value=this.value.toUpperCase(); checkCrossword()">`;
+            }
+        }
+    }
+    
+    // Pulsante fallback manuale visibile sempre
+    document.getElementById('cw-success-msg').innerHTML = `
+        <button class="complete-btn" style="margin-top:1.5rem; background:var(--color-green);" onclick="completaCruciverba()">
+            ✅ Cruciverba Completato!
+        </button>
+    `;
+}
+
+function checkCrossword() {
+    const inputs = document.querySelectorAll('.input-cell');
+    let allCorrect = true;
+    
+    inputs.forEach(input => {
+        const r = input.getAttribute('data-r');
+        const c = input.getAttribute('data-c');
+        const expected = cwSolution[r][c];
+        
+        if (input.value.toUpperCase() === expected) {
+            input.classList.add('correct');
+        } else {
+            input.classList.remove('correct');
+            allCorrect = false;
+        }
+    });
+    
+    // Scatta Outro automaticamente se tutto è corretto
+    if (inputs.length > 0 && Array.from(inputs).every(i => i.value !== '') && allCorrect) {
+        completaCruciverba();
+    }
+}
+
+function completaCruciverba() {
+    const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+    showMissionOutro("Cruciverba Risolto! 📝", "Avete scovato tutte le parole nascoste insieme!", true, passenger);
+}
+
+
+// --- SFIDA VALUTA (Mission 2) ---
+function checkValuta() {
+    const euroVal = parseFloat(document.getElementById('euro-val').value);
+    const gVal = parseFloat(document.getElementById('sfida-giorgia').value);
+    const sVal = parseFloat(document.getElementById('sfida-sfidante').value);
+    
+    if (isNaN(euroVal) || isNaN(gVal) || isNaN(sVal)) {
+        document.getElementById('valuta-result').innerHTML = `<p style="color:red; text-align:center;">Inserisci tutti i valori prima di continuare!</p>`;
+        return;
+    }
+    
+    const exchangeRate = 330;
+    const correctVal = euroVal * exchangeRate;
+    const gDiff = Math.abs(gVal - correctVal);
+    const sDiff = Math.abs(sVal - correctVal);
+    
+    const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+    
+    let winText, winIcon;
+    if (gDiff < sDiff) {
+        winText = 'Vince Giorgia! 👸🏻';
+        winIcon = '🎉';
+    } else if (sDiff < gDiff) {
+        winText = `Vince lo Sfidante! ${passenger ? passenger.emoji : '🏆'}`;
+        winIcon = '😱';
+    } else {
+        winText = 'Pareggio Esatto! 🤝';
+        winIcon = '🤝';
+    }
+    
+    const detail = `Importo corretto: <strong>${correctVal.toFixed(2)} LKR</strong><br>
+        <small style="color:#666;">Errore Giorgia: ${gDiff.toFixed(2)} | Errore Sfidante: ${sDiff.toFixed(2)}</small>`;
+
+    showMissionOutro(`${winIcon} ${winText}`, detail, true, passenger);
+}
+
+// --- MISSIONE ZAINO (Mission 3) ---
+let zainoTimer = null;
+let zainoTimeLeft = 90;
+
+function startZainoMission() {
+    zainoTimeLeft = 90;
+    const timerDisplay = document.getElementById('zaino-timer');
+    if (!timerDisplay) return;
+
+    if (zainoTimer) clearInterval(zainoTimer);
+
+    zainoTimer = setInterval(() => {
+        zainoTimeLeft--;
+        timerDisplay.innerText = zainoTimeLeft + "s";
+        
+        if (zainoTimeLeft <= 0) {
+            clearInterval(zainoTimer);
+            document.getElementById('zaino-status').innerHTML = `<h2 class="cartoon-text text-error">Tempo scaduto! 😱</h2>`;
+        }
+    }, 1000);
+}
+
+function stopZainoTimer() {
+    if (zainoTimer) {
+        clearInterval(zainoTimer);
+        zainoTimer = null;
+        if (zainoTimeLeft > 0) {
+            const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+            showMissionOutro("Zaini Pronti! 🎒", `Avete impellicolato tutto con ${zainoTimeLeft}s di anticipo!`, true, passenger);
+        }
+    }
+}
+
+// --- MISSIONE SNACK (Mission 4) ---
+let snackState = {
+    giorgiaChoice: null,
+    sfidanteChoice: null,
+    turn: 'giorgia'
+};
+
+function pickSnack(side) {
+    const status = document.getElementById('snack-status');
+    const challenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+
+    if (snackState.turn === 'giorgia') {
+        snackState.giorgiaChoice = side;
+        document.getElementById(`avatar-${side}`).innerHTML = `<span style="font-size:2rem;">👸🏻</span>`;
+        status.innerText = `Ora tocca a ${challenger.name}!`;
+        snackState.turn = 'sfidante';
+    } else if (snackState.turn === 'sfidante') {
+        if (snackState.giorgiaChoice === side) {
+             alert("Snack già scelto! Scegline un altro.");
+             return;
+        }
+        snackState.sfidanteChoice = side;
+        document.getElementById(`avatar-${side}`).innerHTML = `<span style="font-size:2rem;">${challenger.emoji}</span>`;
+        
+        // Risultato: Sinistra è piccante
+        const spicySide = 'left';
+        let winnerMsg = "";
+        
+        if (snackState.giorgiaChoice === spicySide) {
+            winnerMsg = `OH NO! Giorgia ha mangiato piccante! 🌶️ Vince ${challenger.name}!`;
+        } else {
+            winnerMsg = `OH NO! ${challenger.name} ha mangiato piccante! 🌶️ Vince Giorgia!`;
+        }
+        
+        status.innerHTML = `<h2 class="cartoon-text">${winnerMsg}</h2>`;
+        snackState.turn = 'done';
+        
+        setTimeout(() => {
+            showMissionOutro("Sfida Piccante Completata! 🌶️", winnerMsg, true, challenger);
+        }, 1500);
+    }
+}
+
+// --- MISSIONE ELEFANTI (Mission 5) ---
+let elephantCount = 0;
+function foundElephant() {
+    elephantCount++;
+    document.getElementById('elephant-counter').innerText = elephantCount;
+    
+    if (elephantCount >= 5) {
+        document.getElementById('elephant-counter-wrap').innerHTML = `<h2 class="cartoon-text text-success">Tutti gli elefanti trovati! 🐘💚</h2>`;
+        setTimeout(() => {
+            const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+            showMissionOutro("Trovati! 🐘", "Bravissimi, avete visto tutti i 5 elefanti nascosti!", true, passenger);
+        }, 1000);
+    }
+}
+
+// --- MISSIONE SCIMMIA (Mission 6) ---
+let scimmieHitStatus = [null, null, null]; // traccia chi ha colpito ciascuna scimmia
+
+function hitScimmia(index, player) {
+    if (scimmieHitStatus[index] !== null) return; // Scimmia già colpita
+    
+    scimmieHitStatus[index] = player;
+    const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+    
+    // Aggiorna UI scimmia
+    const scimmiaDiv = document.getElementById(`scimmia-${index}`);
+    scimmiaDiv.innerHTML = `<span style="font-size:4rem; position:absolute;">❌</span><span style="font-size:4rem; opacity:0.3;">🐒</span>`;
+    
+    // Mostra avatar di chi l'ha colpita
+    const clickerDiv = document.getElementById(`scimmia-clicker-${index}`);
+    const avatar = player === 'giorgia' ? '👸🏻' : passenger.emoji;
+    clickerDiv.innerHTML = `<div style="font-size:2rem; animation: bounce 0.5s;">${avatar}</div>`;
+    
+    // Controllo fine partita
+    const hitsCount = scimmieHitStatus.filter(x => x !== null).length;
+    if (hitsCount === 3) {
+        const gHits = scimmieHitStatus.filter(x => x === 'giorgia').length;
+        const sHits = scimmieHitStatus.filter(x => x === 'sfidante').length;
+        
+        const statusDiv = document.getElementById('scimmia-status');
+        let title = "Sfida Scimmie Terminata!";
+        let msg = "";
+        
+        if (gHits > sHits) {
+            msg = `Giorgia ha colpito più scimmie (${gHits}-val)! Vinci tu! 🎉`;
+            statusDiv.innerHTML = `<h2 class="cartoon-text text-success" style="color:var(--color-green);">${msg}</h2>`;
+        } else {
+            msg = `${passenger.name} ha colpito più scimmie (${sHits}-val)! Vinci tu! 😱`;
+            statusDiv.innerHTML = `<h2 class="cartoon-text text-success" style="color:var(--color-orange);">${msg}</h2>`;
+        }
+        
+        setTimeout(() => {
+            showMissionOutro(title, msg, true, passenger);
+        }, 1500);
+    }
+}
+
+// --- ORDINE MISSIONI GLOBALE ---
+const globalMissionSequence = [
+    'quiz',
+    'valuta',
+    'zaino',
+    'snack',
+    'elefanti',
+    'scimmia',
+    'cruciverba',
+    'regalo'
+];
+
+// ==========================================
+// Setup Dettagli Missioni per Intro
+const missionDetails = {
+    'quiz': { title: 'Quiz Patente del Tuk-Tuk', icon: '🚦', type: 'Collaborazione', class: 'collab', desc: 'Rispondete assieme alle domande! Massimo 1 errore consentito.' },
+    'valuta': { title: 'Cambio Valuta (EUR-LKR)', icon: '💱', type: 'Duello', class: 'duel', desc: 'Indovina il tasso di cambio esatto contro lo sfidante!' },
+    'zaino': { title: 'Impellicola lo Zaino', icon: '🎒', type: 'Collaborazione', class: 'collab', desc: 'Fermate il timer prima che scada per impellicolare tutto!' },
+    'snack': { title: 'Sfida allo Snack Piccante', icon: '🌶️', type: 'Duello', class: 'duel', desc: 'Scegliete uno snack a turno... evitate quello piccante!' },
+    'elefanti': { title: 'Trova gli Elefanti!', icon: '🐘', type: 'Collaborazione', class: 'collab', desc: 'Guardatevi attorno e trovate 5 elefanti nascosti.' },
+    'scimmia': { title: 'Maledetta Scimmia!', icon: '🐵', type: 'Duello', class: 'duel', desc: 'Sii il più veloce a colpire le scimmie che appaiono!' },
+    'cruciverba': { title: 'Il Gran Cruciverba', icon: '📝', type: 'Collaborazione', class: 'collab', desc: 'Giorgia è l\'unica che può aiutarti a risolverlo!' },
+    'regalo': { title: 'Scarta il Regalo!', icon: '🎁', type: 'Collaborazione', class: 'collab', desc: 'Aprite il regalo assieme prima che scada il tempo!' },
+    'placeholder': { title: 'Missione Segreta', icon: '🛺', type: 'In Arrivo', class: 'collab', desc: 'Missione in fase di caricamento...' }
+};
+
+// ==========================================
+// Caricamento Missione Intro
+function loadMission(passenger) {
+    const hadActiveMission = elements.missionContainer.querySelector('#active-mission-wrap') !== null;
+    
+    elements.missionContainer.innerHTML = ''; // Svuota
+    elements.missionContainer.classList.remove('empty-state');
+    
+    const missionWrap = document.createElement('div');
+    missionWrap.id = 'active-mission-wrap';
+    missionWrap.className = hadActiveMission ? 'mission-content' : 'mission-content anim-slide-in';
+    
+    const completedCount = state.passengers.filter(p => p.completed).length;
+    let currentMissionId = globalMissionSequence[completedCount] || 'placeholder';
+    const detail = missionDetails[currentMissionId];
+    
+    missionWrap.innerHTML = `
+        <div class="mission-intro-screen">
+            <div class="intro-icon">${detail.icon}</div>
+            <h1 class="intro-title">${detail.title}</h1>
+            <div class="intro-type-badge ${detail.class}">${detail.type}</div>
+            <p class="intro-desc">${detail.desc}</p>
+            <button class="btn-start-mission" onclick="startMission('${currentMissionId}')">INIZIA GIOCO</button>
+        </div>
+    `;
+    
+    elements.missionContainer.appendChild(missionWrap);
+}
+
+// Avvio Gioco (Passaggio da Intro a Corpo Missione)
+function startMission(missionId) {
+    const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+    if(!passenger) return;
+    
+    const missionWrap = document.getElementById('active-mission-wrap');
+    if (!missionWrap) return;
+
+    let missionHTML = '';
+    let isMissionDisabled = true;
+
+    const currentMissionId = missionId;
+
+    if (currentMissionId === 'quiz') {
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
+                <div class="mission-title">🚦 Quiz Patente del Tuk-Tuk</div>
+            </div>
+            <div class="mission-body quiz-container" id="quiz-content">
+                <!-- Injected via JS -->
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'sfogliatelle') {
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="mission-title">🥐 Sfida Sfogliatelle</div>
+            </div>
+            <div class="mission-body">
+                <p class="cartoon-text" style="color:var(--color-blue); font-size:1.5rem; text-shadow:1px 1px 0 #000;">Quale sfogliatella scegli per il viaggio?</p>
+                <div class="sfogliatelle-container" id="sfogliatelle-content">
+                    <div class="sfogliatella-card" onclick="chooseSfogliatella('Arancione')">
+                        <div class="sfogliatella-img">🥟</div>
+                        <div class="sfogliatella-name">Tripla Crema</div>
+                    </div>
+                    <div class="sfogliatella-card" onclick="chooseSfogliatella('Dorata')">
+                        <div class="sfogliatella-img">🥐</div>
+                        <div class="sfogliatella-name">Classica Dorata</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'cruciverba') {
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="mission-title">📝 Il Gran Cruciverba</div>
+            </div>
+            <div class="mission-body">
+                <div class="crossword-container">
+                    <div class="crossword-grid" id="cw-grid"></div>
+                    <div class="cw-clues">
+                        <h3>Orizzontali</h3>
+                        <ul>
+                            <li>Arma da taglio (5)</li>
+                            <li>Trasporto tipico cingalese (6)</li>
+                        </ul>
+                        <h3>Verticali</h3>
+                        <ul>
+                            <li>Albero tropicale (5)</li>
+                        </ul>
+                    </div>
+                    <div id="cw-success-msg"></div>
+                </div>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'valuta') {
+        isMissionDisabled = true;
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="mission-title">💱 Cambio Valuta (EUR-LKR)</div>
+            </div>
+            <div class="mission-body">
+                <div style="text-align:center; margin-bottom:1rem;">
+                    <span style="font-size:2.5rem; font-weight:bold;">€ ➔ LKR</span>
+                </div>
+                <div style="width:100%; max-width:300px; margin-bottom:1.5rem;">
+                   <label style="font-weight:bold; display:block; text-align:center;">Inserisci cifra in Euro (€)</label>
+                   <input type="number" id="euro-val" style="width:100%; padding:10px; font-size:1.5rem; text-align:center; border:3px solid #000; border-radius:10px;" placeholder="es. 10">
+                </div>
+                
+                <p class="cartoon-text" style="color:var(--color-blue); font-size:1.2rem; text-shadow:none; text-align:center;">
+                    Indovinate l'importo corretto in Rupie!
+                </p>
+                
+                <div style="display:flex; gap:1.5rem; margin-top:1rem; width:100%; justify-content:center;">
+                    <div style="text-align:center;">
+                        <div style="font-size:3rem; margin-bottom:5px;">👸🏻</div>
+                        <label style="display:block; font-weight:bold;">Giorgia</label>
+                        <input type="number" id="sfida-giorgia" style="width:120px; padding:10px; font-size:1.2rem; text-align:center; border:3px solid #000; border-radius:10px;" placeholder="LKR">
+                    </div>
+                    <div style="align-self:center; font-size:2rem; font-weight:bold;">VS</div>
+                    <div style="text-align:center;">
+                        <div style="font-size:3rem; margin-bottom:5px;">${passenger.emoji}</div>
+                        <label style="display:block; font-weight:bold;">${passenger.name}</label>
+                        <input type="number" id="sfida-sfidante" style="width:120px; padding:10px; font-size:1.2rem; text-align:center; border:3px solid #000; border-radius:10px;" placeholder="LKR">
+                    </div>
+                </div>
+                <button class="complete-btn" style="width:auto; margin-top:2rem; background-color:var(--color-blue);" onclick="checkValuta()">Conferma e Calcola</button>
+                <div id="valuta-result" style="margin-top:2rem; width:100%;"></div>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'zaino') {
+        isMissionDisabled = true;
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
+                <div class="mission-title">🎒 Impellicola lo Zaino!</div>
+            </div>
+            <div class="mission-body">
+                <div style="font-size:6rem; margin-bottom:1rem;">🎒</div>
+                <div id="zaino-status" style="text-align:center;">
+                    <p style="font-size:1.5rem; font-weight:bold;">COLLABORAZIONE!</p>
+                    <p>Avete 90 secondi per insacchettare gli zaini.</p>
+                    <div id="zaino-timer" style="font-size:4rem; color:var(--color-orange); font-weight:bold; margin:1rem 0;">90s</div>
+                    <button class="complete-btn" style="background:var(--color-blue);" onclick="stopZainoTimer()">FISSA IL TEMPO! ⏱️</button>
+                </div>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'snack') {
+        isMissionDisabled = true;
+        snackState = { giorgiaChoice: null, sfidanteChoice: null, turn: 'giorgia' };
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="mission-title">🌶️ Sfida allo Snack Piccante</div>
+            </div>
+            <div class="mission-body">
+                <h2 id="snack-status" class="cartoon-text" style="color:var(--color-blue); text-shadow:none; margin-bottom:1.5rem; text-align:center;">Tocca a Giorgia scegliere!</h2>
+                <div style="display:flex; gap:2rem;">
+                    <div style="text-align:center;">
+                        <div id="avatar-left" style="height:40px; margin-bottom:5px;"></div>
+                        <div class="snack-card" onclick="pickSnack('left')" style="width:120px; height:120px; background:#fff; border:4px solid #000; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:4rem; cursor:pointer;">🍯</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div id="avatar-right" style="height:40px; margin-bottom:5px;"></div>
+                        <div class="snack-card" onclick="pickSnack('right')" style="width:120px; height:120px; background:#fff; border:4px solid #000; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:4rem; cursor:pointer;">🍯</div>
+                    </div>
+                </div>
+                <p style="margin-top:2rem; font-style:italic;">Uno dei due è piccantissimo... chi lo troverà?</p>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'elefanti') {
+        isMissionDisabled = true;
+        elephantCount = 0;
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
+                <div class="mission-title">🐘 Trova gli Elefanti!</div>
+            </div>
+            <div class="mission-body">
+                <p class="cartoon-text" style="color:var(--color-blue); text-shadow:none; text-align:center;">Collaborate per trovare 5 elefanti nascosti nella giungla!</p>
+                <div id="elephant-counter-wrap" style="text-align:center; margin-top:2rem;">
+                    <div style="font-size:3rem;">Elefanti trovati: <span id="elephant-counter" style="font-weight:bold; color:var(--color-green);">0</span> / 5</div>
+                    <div style="font-size:8rem; cursor:pointer; margin-top:1rem; animation: bounce 1.5s infinite;" onclick="foundElephant()">🌳🐘🌳</div>
+                </div>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'scimmia') {
+        isMissionDisabled = true;
+        scimmieHitStatus = [null, null, null];
+        
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
+                <div class="mission-title">🐵 Maledetta Scimmia!</div>
+            </div>
+            <div class="mission-body">
+                <p class="cartoon-text" style="color:var(--color-blue); text-shadow:none; text-align:center;">Colpisci le scimmie! Chi ne colpisce di più vince!</p>
+                
+                <div id="scimmia-status" style="text-align:center; margin-bottom:1rem; min-height:30px;">
+                    <span style="font-weight:bold; font-size:1.2rem;">👸🏻 Giorgia VS ${passenger.emoji} ${passenger.name}</span>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; gap:10px; margin-top:1rem;">
+                    ${[0, 1, 2].map(i => `
+                        <div style="flex:1; text-align:center; border:2px dashed #ccc; padding:10px; border-radius:10px;">
+                            <div id="scimmia-${i}" style="height:80px; display:flex; justify-content:center; align-items:center; position:relative; margin-bottom:10px;">
+                                <span style="font-size:4rem;">🐒</span>
+                            </div>
+                            <!-- Pulsanti chi colpsice -->
+                            <div id="scimmia-clicker-${i}" style="height:40px; margin-bottom:10px; display:flex; justify-content:center; align-items:center;">
+                                <!-- avatar apparirà qui -->
+                            </div>
+                            <div style="display:flex; gap:5px; justify-content:center;">
+                                <button style="flex:1; padding:5px; font-size:1.5rem; background:var(--color-green); border:2px solid #000; border-radius:5px; cursor:pointer;" onclick="hitScimmia(${i}, 'giorgia')">👸🏻</button>
+                                <button style="flex:1; padding:5px; font-size:1.5rem; background:var(--color-orange); border:2px solid #000; border-radius:5px; cursor:pointer;" onclick="hitScimmia(${i}, 'sfidante')">${passenger.emoji}</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'cruciverba') {
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="mission-title">📝 Il Gran Cruciverba</div>
+            </div>
+            <div class="mission-body">
+                <p class="cartoon-text" style="color:var(--color-blue); text-shadow:none; text-align:center;">Collabora con Giorgia! È l'unica che può aiutarti a risolverlo!</p>
+                <div class="crossword-container">
+                    <div class="crossword-grid" id="cw-grid"></div>
+                    <div class="cw-clues">
+                        <h3>Orizzontali</h3>
+                        <ul>
+                            <li>Arma da taglio (5)</li>
+                            <li>Trasporto tipico cingalese (6)</li>
+                        </ul>
+                        <h3>Verticali</h3>
+                        <ul>
+                            <li>Albero tropicale (5)</li>
+                        </ul>
+                    </div>
+                    <div id="cw-success-msg"></div>
+                </div>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'regalo') {
+        isMissionDisabled = true;
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
+                <div class="mission-title">🎁 Scarta il Regalo!</div>
+            </div>
+            <div class="mission-body">
+                <div style="font-size:6rem; margin-bottom:1rem; text-align:center; animation: tuktukRock 0.5s infinite alternate;">🎁</div>
+                <div id="regalo-status" style="text-align:center;">
+                    <p style="font-size:1.5rem; font-weight:bold;">COLLABORAZIONE!</p>
+                    <p>Avete 90 secondi per scartare assieme il regalo.</p>
+                    <div id="regalo-timer" style="font-size:4rem; color:var(--color-orange); font-weight:bold; margin:1rem 0;">90s</div>
+                    <button class="complete-btn" style="background:var(--color-blue);" onclick="stopRegaloTimer()">REGALO SCARTATO! ✨</button>
+                </div>
+            </div>
+        `;
+    }
+    else if (currentMissionId === 'placeholder') {
+        isMissionDisabled = false; // Facilmente completabile per test
+        missionHTML = `
+            <div class="mission-header">
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
+                <div class="mission-title">🛺 Missione in arrivo… Stay tuned!</div>
+            </div>
+            <div class="mission-body">
+                <div style="font-size: 5rem; animation: bounce 1s infinite alternate;">🛺❓</div>
+                <p class="cartoon-text" style="color:var(--color-black); margin-top:2rem; font-size: 1.5rem; text-shadow:none;">In attesa di istruzioni...</p>
+            </div>
+        `;
+    }
+
+    missionWrap.innerHTML = missionHTML;
+    
+    // Test solo per il placeholder
+    if (currentMissionId === 'placeholder') {
+        missionWrap.innerHTML += `
+            <button id="btn-complete-mission" class="complete-btn" onclick="completeCurrentMission()">✅ MISSIONE COMPLETATA! 🎉</button>
+        `;
+    }
+    elements.missionContainer.appendChild(missionWrap);
+
+    // Post-render init
+    if (currentMissionId === 'quiz') {
+        currentQuizIndex = 0;
+        quizErrors = 0;
+        renderQuiz();
+    } else if (currentMissionId === 'cruciverba') {
+        renderCrossword();
+    } else if (currentMissionId === 'zaino') {
+        startZainoMission();
+    } else if (currentMissionId === 'regalo') {
+        startRegaloMission();
+    }
+}
+
+// ==========================================
+// OUTRO MISSIONE (schermata di esito)
+// ==========================================
+function showMissionOutro(title, msg, isSuccess, passenger) {
+    const missionWrap = document.getElementById('active-mission-wrap');
+    if (!missionWrap) return;
+
+    if (isSuccess) playSuccessSound();
+
+    const outroDiv = document.createElement('div');
+    outroDiv.className = 'mission-outro-screen';
+    outroDiv.innerHTML = `
+        <div class="outro-result">${isSuccess ? '🎉🏆🎉' : '😰😱😰'}</div>
+        <h1 class="cartoon-text" style="color: ${isSuccess ? 'var(--color-green)' : 'var(--color-red)'}; font-size:clamp(2rem, 8vw, 3.5rem); margin-bottom:1rem;">
+            ${title}
+        </h1>
+        <p class="outro-text" style="font-size:clamp(1rem, 3vw, 1.5rem);">${msg}</p>
+        <button class="btn-start-mission" style="background:var(--color-orange);" onclick="completeCurrentMission()">CHIUDI MISSIONE 🛺</button>
+    `;
+
+    missionWrap.style.position = 'relative';
+    missionWrap.appendChild(outroDiv);
+    
+    if (isSuccess) createConfetti();
+}
+
+// Completamento Missione
+function completeCurrentMission() {
+    if (!state.selectedPassengerId) return;
+    
+    const passengerIndex = state.passengers.findIndex(p => p.id === state.selectedPassengerId);
+    if (passengerIndex === -1) return;
+    
+    // Suono opzionale
+    playSuccessSound();
+    
+    // Effetti particellari stile GSAP o CSS
+    createConfetti();
+    
+    // In questa versione PickMe, segniamo come completato e la card sbiadirà
+    state.passengers[passengerIndex].completed = true;
+    state.selectedPassengerId = null;
+    
+    // Re-render
+    renderPassengers();
+    resetMissionPanel();
+}
+
+// Reset Pannello Missione
+function resetMissionPanel() {
+    elements.missionContainer.className = 'mission-container empty-state';
+    elements.missionContainer.innerHTML = `
+        <div class="empty-message-wrap anim-slide-in">
+            <h2 class="cartoon-text">🛺 Ottimo lavoro!</h2>
+            <p class="cartoon-text">Seleziona un altro passeggero per la prossima missione!</p>
+        </div>
+    `;
+}
+
+// Mostra Schermata Finale
+function showFinalScreen() {
+    // Svuota lista se necessario o fai apparire popup overlay
+    elements.finalScreen.classList.remove('hidden');
+    
+    elements.finalScreen.innerHTML = `
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; text-align:center;">
+            <h1 class="cartoon-text text-success" style="font-size:4rem; margin-bottom:1rem; animation: popOut 1s;">🎉 CONGRATULAZIONI DOTTORE! 🎓</h1>
+            <p style="font-size:1.5rem; background:rgba(255,255,255,0.8); padding:1rem; border-radius:15px; border:3px solid var(--color-black); margin-bottom:2rem;">Tutte le missioni completate a bordo del Tuk-Tuk Express!</p>
+            <img src="./assets/tuktuk.png" alt="Tuk-Tuk Finale" style="width:300px; max-width:90%; animation: bounce 1.5s infinite alternate;">
+            <button class="complete-btn" style="margin-top:2rem; width:auto;" onclick="resetApp()">Ricomincia l'avventura</button>
+        </div>
+    `;
+    
+    createConfetti();
+    createConfetti();
+    createConfetti();
+}
+
+// Utility: Confetti (molto basico)
+function createConfetti() {
+    for (let i = 0; i < 30; i++) {
+        const confetto = document.createElement('div');
+        confetto.style.position = 'absolute';
+        confetto.style.width = '10px';
+        confetto.style.height = '10px';
+        confetto.style.backgroundColor = ['#FF6B35', '#2D6A4F', '#F5C518', '#023E8A'][Math.floor(Math.random()*4)];
+        confetto.style.left = Math.random() * 100 + 'vw';
+        confetto.style.top = '-10px';
+        confetto.style.zIndex = '9999';
+        confetto.style.borderRadius = '50%';
+        document.body.appendChild(confetto);
+        
+        // Anima caduta
+        if (typeof gsap !== 'undefined') {
+            gsap.to(confetto, {
+                y: window.innerHeight,
+                x: '+=' + (Math.random() * 200 - 100),
+                rotation: Math.random() * 360,
+                duration: 1 + Math.random(),
+                onComplete: () => confetto.remove()
+            });
+        }
+    }
+}
+
+// Suono 
+function playSuccessSound() {
+    // Placeholder audio (es. campanello tuk-tuk)
+    // const audio = new Audio('percorso-audio.mp3'); 
+    // audio.play().catch(e => console.log('Audio non supportato in autoplay', e));
+}
+
+// Ripristino Totale App
+function resetApp() {
+    // 1. Reset stato passeggeri
+    state.passengers.forEach(p => p.completed = false);
+    state.selectedPassengerId = null;
+
+    // 2. Nascondi schermata finale se aperta
+    elements.finalScreen.classList.add('hidden');
+    
+    // 3. Reset Mission Panel all'empty state
+    elements.missionContainer.className = 'mission-container empty-state';
+    elements.missionContainer.innerHTML = `
+        <div class="empty-message-wrap anim-slide-in">
+            <h2 class="cartoon-text">🛺 Sali a bordo!</h2>
+            <p class="cartoon-text">Seleziona un passeggero per iniziare la tua missione!</p>
+        </div>
+    `;
+
+    // 4. Ri-renderizza i passeggeri (rimuove segni di spunta e riabilita click)
+    renderPassengers();
+}
+
+// Avvia APP
+document.addEventListener('DOMContentLoaded', init);

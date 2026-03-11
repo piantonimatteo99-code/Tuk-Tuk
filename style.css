@@ -1,0 +1,603 @@
+/* =========================================
+   VARIABILI CSS - TEMA SRI LANKA CARTOON
+   ========================================= */
+:root {
+  --color-orange: #FF6B35; /* Arancione Tuk-Tuk */
+  --color-green: #2D6A4F;  /* Verde Giungla */
+  --color-gold: #F5C518;   /* Oro */
+  --color-blue: #023E8A;   /* Blu Oceano */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  
+  --border-thick: 4px solid var(--color-black);
+  --border-radius: 16px;
+  
+  --font-main: 'Baloo 2', sans-serif;
+}
+
+/* =========================================
+   RESETA E STILI GLOBALI
+   ========================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--color-blue);
+  color: var(--color-black);
+  overflow: hidden; /* Niente scroll, schermata intera fissa */
+  height: 100vh;
+  width: 100vw;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cartoon-text {
+  text-shadow: 2px 2px 0 var(--color-black),
+              -2px -2px 0 var(--color-black),
+               2px -2px 0 var(--color-black),
+              -2px 2px 0 var(--color-black),
+               0px 4px 0px rgba(0,0,0,0.5);
+  color: var(--color-white);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* =========================================
+   SFONDO GLOBALE ANIMATO
+   ========================================= */
+.background-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background: linear-gradient(to bottom, #87CEEB 0%, #4facfe 50%, var(--color-green) 50%, #1c4b37 100%);
+}
+
+.clouds {
+  position: absolute;
+  top: 10%;
+  left: 0;
+  width: 200%;
+  height: 20%;
+  background-image: radial-gradient(circle, white 30%, transparent 40%);
+  background-size: 100px 100px;
+  animation: bgScroll 60s linear infinite;
+  opacity: 0.8;
+}
+
+@keyframes bgScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* =========================================
+   LAYOUT PRINCIPALE (50/50)
+   ========================================= */
+.main-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  padding: 2vw;
+  gap: 2vw;
+}
+
+/* COLONNA SINISTRA (Missioni) */
+.left-column {
+  flex: 65; /* o 2/1 */
+  background-color: rgba(255, 255, 255, 0.9);
+  border: var(--border-thick);
+  border-radius: var(--border-radius);
+  box-shadow: 8px 8px 0 rgba(0,0,0,0.8);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.mission-container {
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background-image: 
+    radial-gradient(var(--color-gold) 2px, transparent 2px),
+    radial-gradient(var(--color-gold) 2px, transparent 2px);
+  background-size: 40px 40px;
+  background-position: 0 0, 20px 20px;
+  background-color: #fff9e6; /* Colore base mappa */
+}
+
+.empty-message-wrap {
+  margin: auto;
+  text-align: center;
+  background: var(--color-orange);
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  border: var(--border-thick);
+  transform: rotate(-2deg);
+  box-shadow: 4px 4px 0 #000;
+}
+
+.empty-message-wrap h2 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.empty-message-wrap p {
+  font-size: 1.5rem;
+}
+
+/* =========================================
+   MOCKUP TELEFONO PICKME (Colonna Destra)
+   ========================================= */
+.phone-mockup-container {
+  flex: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.phone-mockup {
+  width: 380px;
+  height: 90%;
+  background-color: var(--color-black);
+  border-radius: 40px;
+  position: relative;
+  box-shadow: 20px 20px 60px rgba(0,0,0,0.5), inset 0 0 10px rgba(255,255,255,0.2);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.glass-reflection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 40px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 100%);
+  pointer-events: none;
+  z-index: 50;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 30px;
+  background-color: var(--color-black);
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  z-index: 51;
+}
+
+.phone-screen {
+  flex: 1;
+  background-color: #f5f5f5; /* Sfondo app */
+  border-radius: 30px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- SPLASH SCREEN --- */
+.splash-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #FFB74D; /* Amber PickMe */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 40;
+  transition: opacity 0.5s ease;
+}
+
+.splash-logo {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--color-black);
+  text-shadow: 2px 2px 0 var(--color-white);
+  margin-bottom: 1rem;
+}
+
+.splash-icon {
+  font-size: 4rem;
+  animation: bounce 1s infinite alternate;
+}
+
+/* --- MAIN APP UI --- */
+.main-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.pickme-header {
+  background-color: #ffffff;
+  padding: 40px 1rem 1rem 1rem; /* Padding top per il notch */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pickme-title {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--color-black);
+}
+
+.pickme-filter-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #666;
+  cursor: pointer;
+}
+
+.pickme-tabs {
+  background-color: #ffffff;
+  display: flex;
+  border-bottom: 1px solid #ddd;
+  padding: 0 0.5rem;
+}
+
+.pickme-tabs .tab {
+  flex: 1;
+  text-align: center;
+  padding: 0.8rem 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #888;
+  cursor: pointer;
+}
+
+.pickme-tabs .tab.active {
+  color: #FFB74D;
+  border-bottom: 3px solid #FFB74D;
+}
+
+/* LISTA PASSEGGERI PICKME */
+.pickme-list {
+  flex: 1;
+  padding: 1rem;
+  background-color: #f5f5f5;
+  overflow-y: auto;
+  /* Nascondi scrollbar per pulizia design */
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+  padding-bottom: 2rem; /* Spazio per tuktuk area */
+}
+.pickme-list::-webkit-scrollbar {
+  display: none;
+}
+
+.passenger-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  transition: transform 0.2s, background-color 0.2s, opacity 0.3s;
+  position: relative;
+  border: 2px solid transparent;
+}
+
+.passenger-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+.passenger-card.active {
+  border-color: #FFB74D;
+  background-color: #fff9f0;
+  transform: scale(1.02);
+}
+
+.passenger-card.aboard {
+  opacity: 0.6;
+  cursor: default;
+  transform: scale(1);
+  box-shadow: none;
+  background-color: #fafafa;
+}
+
+.p-avatar {
+  font-size: 2.5rem;
+  margin-right: 1rem;
+  background: #FFB74D;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.p-info {
+  flex: 1;
+}
+
+.p-name {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--color-black);
+  margin-bottom: 0.2rem;
+}
+
+.p-sub {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.75rem;
+  color: #666;
+  margin-bottom: 0.3rem;
+}
+
+.p-badge {
+  background-color: #FFB74D;
+  color: white;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-block;
+}
+
+.passenger-card.aboard .p-badge {
+  background-color: #4CAF50;
+}
+
+/* BOTTOM BAR */
+.pickme-bottom-bar {
+  background-color: #ffffff;
+  display: flex;
+  padding: 0.8rem 0 1.5rem 0; /* Padding extra sotto per home indicator iOS */
+  border-top: 1px solid #eee;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+}
+
+.pickme-bottom-bar .nav-item {
+  flex: 1;
+  text-align: center;
+  color: #aaa;
+  font-size: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.pickme-bottom-bar .nav-item span {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.pickme-bottom-bar .nav-item.active {
+  color: #FFB74D;
+}
+
+/* ANIMAZIONI E TRANSIZIONI */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.anim-slide-in {
+  animation: slideIn 0.4s ease-out forwards;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-50px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* =========================================
+   PULSANTE RIPRISTINA APP
+   ========================================= */
+.reset-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background-color: rgba(255, 255, 255, 0.4);
+  color: #333;
+  border: 2px solid rgba(0,0,0,0.2);
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.2s ease;
+}
+
+.reset-btn:hover {
+  background-color: rgba(255, 255, 255, 0.8);
+  border-color: rgba(0,0,0,0.8);
+  transform: rotate(-90deg) scale(1.1);
+}
+
+.reset-btn:active {
+  transform: scale(0.9);
+}
+
+/* =========================================
+   TUK-TUK ANIMATO GLOBALE
+   ========================================= */
+.global-animated-tuktuk {
+  position: absolute;
+  bottom: 20px;
+  left: -300px;
+  z-index: 900;
+  animation: globalTukTukDrive 40s linear infinite;
+  pointer-events: none; /* Evita che blocchi i click mentre passa */
+}
+
+.global-animated-tuktuk img {
+  width: 250px;
+  height: auto;
+  filter: drop-shadow(4px 4px 0 rgba(0,0,0,0.5));
+  animation: tuktukRock 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes globalTukTukDrive {
+  0% { left: -300px; transform: scaleX(-1); }
+  25% { left: calc(100vw + 300px); transform: scaleX(-1); } /* Arriva a destra */
+  50% { left: calc(100vw + 300px); transform: scaleX(1); } /* Aspetta girato */
+  75% { left: -300px; transform: scaleX(1); } /* Torna a sinistra */
+  100% { left: -300px; transform: scaleX(-1); } /* Aspetta girato */
+}
+
+@keyframes tuktukRock {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+
+/* =========================================
+   STILI PER LE MISSIONI
+   ========================================= */
+.mission-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: var(--border-radius);
+  border: var(--border-thick);
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+  padding: 1.5rem;
+  position: relative;
+}
+
+.mission-header {
+  border-bottom: 2px dashed #ccc;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.mission-title {
+  font-size: 2rem;
+  color: var(--color-blue);
+  font-weight: 800;
+  margin-left: 1rem;
+}
+
+.mission-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Pulsante Completamento */
+.complete-btn {
+  background-color: var(--color-green);
+  color: white;
+  border: var(--border-thick);
+  border-radius: 50px;
+  padding: 1rem 2rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 0 var(--color-black);
+  transition: all 0.1s;
+  margin-top: 2rem;
+  width: 100%;
+  text-transform: uppercase;
+}
+
+.complete-btn:active {
+  transform: translateY(8px);
+  box-shadow: 0 0 0 var(--color-black);
+}
+
+.complete-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+  box-shadow: 0 4px 0 #999;
+  transform: translateY(4px);
+}
+
+/* =========================================
+   SCHERMATA FINALE
+   ========================================= */
+.final-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1000;
+  background: rgba(2, 62, 138, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  backdrop-filter: blur(5px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.final-content {
+  text-align: center;
+  padding: 3rem;
+  background: var(--color-orange);
+  border: 8px solid var(--color-white);
+  border-radius: 30px;
+  box-shadow: 0 0 50px var(--color-gold);
+  position: relative;
+  overflow: hidden;
+  max-width: 80%;
+}
+
+.final-title {
+  font-size: 4rem;
+  color: var(--color-gold);
+  margin-bottom: 1rem;
+}
+
+.final-subtitle {
+  font-size: 2rem;
+  color: white;
+}
+
+.final-tuktuk-container {
+  margin-top: 2rem;
+  font-size: 6rem;
+  animation: bounce 1s infinite alternate;
+}

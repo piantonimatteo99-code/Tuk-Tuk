@@ -1,0 +1,313 @@
+/* =========================================
+   STILI SPECIFICI MISSIONI
+   ========================================= */
+
+/* --- QUIZ PATENTE (Missione 1) --- */
+.quiz-container {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.quiz-question-card {
+    background: #f8f9fa;
+    border: 3px solid var(--color-black);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 4px 4px 0 #ccc;
+    text-align: center;
+}
+
+.quiz-question-text {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--color-blue);
+}
+
+.quiz-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.btn-tf {
+    flex: 1;
+    padding: 1rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-family: var(--font-main);
+    border: 3px solid var(--color-black);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 4px 4px 0 var(--color-black);
+}
+
+.btn-tf:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--color-black);
+}
+
+.btn-true { background-color: #4CAF50; color: white; }
+.btn-false { background-color: #F44336; color: white; }
+
+.quiz-progress {
+    height: 30px;
+    background: #e0e0e0;
+    border: 3px solid var(--color-black);
+    border-radius: 15px;
+    position: relative;
+    margin-bottom: 1rem;
+    overflow: hidden;
+}
+
+.quiz-progress-bar {
+    height: 100%;
+    background: var(--color-gold);
+    width: 0%;
+    transition: width 0.3s ease;
+    border-right: 3px solid var(--color-black);
+}
+
+.quiz-result {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+    margin: 1rem 0;
+    min-height: 2rem;
+}
+
+.text-success { color: #4CAF50; }
+.text-error { color: #F44336; }
+
+/* --- SFIDA SFOGLIATELLE (Missione 2) --- */
+.sfogliatelle-container {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    width: 100%;
+    margin: 2rem 0;
+}
+
+.sfogliatella-card {
+    background: #fff3e0;
+    border: 4px solid var(--color-black);
+    border-radius: 20px;
+    padding: 2rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 6px 6px 0 var(--color-orange);
+    text-align: center;
+    flex: 1;
+    max-width: 250px;
+}
+
+.sfogliatella-card:hover {
+    transform: scale(1.05) translateY(-5px);
+    box-shadow: 8px 8px 0 var(--color-orange);
+}
+
+.sfogliatella-img {
+    font-size: clamp(3rem, 10vw, 6rem);
+    margin-bottom: 1rem;
+    display: inline-block;
+}
+
+.sfogliatella-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--color-orange);
+}
+
+/* --- CRUCIVERBA (Missione 3) --- */
+.crossword-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+.crossword-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 40px);
+    grid-gap: 2px;
+    background: var(--color-black);
+    padding: 4px;
+    border: 4px solid var(--color-black);
+    border-radius: 8px;
+    margin-bottom: 2rem;
+}
+
+.cw-cell {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border: none;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    font-family: var(--font-main);
+    text-transform: uppercase;
+}
+
+.cw-cell:focus {
+    outline: 3px solid var(--color-orange);
+    outline-offset: -3px;
+    z-index: 10;
+}
+
+.cw-cell.empty {
+    background: #333;
+    pointer-events: none;
+}
+
+.cw-cell.correct {
+    background: #c8e6c9;
+    color: #2e7d32;
+}
+
+.cw-clues {
+    width: 100%;
+    background: #fff;
+    border: 3px dashed var(--color-blue);
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.cw-clues h3 {
+    color: var(--color-blue);
+    margin-bottom: 0.5rem;
+}
+
+.cw-clues ul {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.cw-clues li {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    padding-left: 1.5rem;
+    position: relative;
+}
+
+.cw-clues li::before {
+    content: "➡️";
+    position: absolute;
+    left: 0;
+}
+
+/* =========================================
+   INTRO E OUTRO SCHERMATE MISSIONE
+   ========================================= */
+
+/* Intro */
+.mission-intro-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 15px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.intro-icon {
+    font-size: clamp(4rem, 15vw, 8rem);
+    margin-bottom: 1rem;
+    animation: bounce 2s infinite;
+}
+
+.intro-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--color-blue);
+    margin-bottom: 1rem;
+}
+
+.intro-type-badge {
+    display: inline-block;
+    padding: 10px 20px;
+    background: var(--color-orange);
+    color: white;
+    font-weight: bold;
+    border-radius: 20px;
+    border: 3px solid var(--color-black);
+    margin-bottom: 2rem;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+}
+
+.intro-type-badge.collab {
+    background: var(--color-green);
+}
+
+.intro-type-badge.duel {
+    background: var(--color-red);
+}
+
+.intro-desc {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    color: #333;
+    max-width: 80%;
+}
+
+.btn-start-mission {
+    background: var(--color-green);
+    color: white;
+    font-size: 2rem;
+    padding: 1rem 3rem;
+    border: 4px solid var(--color-black);
+    border-radius: 30px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--color-black);
+    transition: transform 0.1s;
+    font-family: var(--font-main);
+}
+
+.btn-start-mission:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--color-black);
+}
+
+/* Outro */
+.mission-outro-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 2rem;
+    text-align: center;
+    border-radius: 15px;
+    animation: zoomIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.outro-result {
+    font-size: clamp(3rem, 8vw, 5rem);
+    margin-bottom: 1rem;
+}
+
+.outro-text {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    margin-bottom: 2rem;
+    color: var(--color-black);
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}

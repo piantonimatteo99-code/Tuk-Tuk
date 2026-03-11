@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuk-Tuk Express - Laurea di Giorgia</title>
+    <!-- Font Baloo 2 per lo stile cartoon arrotondato -->
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icone (opzionale per alcuni elementi) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="missions.css">
+</head>
+<body>
+    <!-- Pulsante Ripristina -->
+    <button id="reset-btn" class="reset-btn" onclick="resetApp()" title="Ripristina App"><i class="fas fa-undo"></i></button>
+
+    <!-- Sfondo Animato Cartoon -->
+    <div class="background-container">
+        <div class="sky"></div>
+        <div class="clouds"></div>
+        <div class="jungle-bg"></div>
+        <div class="road-bg">
+            <div class="bg-tuktuks"></div>
+        </div>
+    </div>
+
+    <!-- Layout Principale a due colonne -->
+    <div class="main-layout">
+        
+        <!-- COLONNA SINISTRA: Missioni -->
+        <section class="left-column" id="mission-panel">
+            <div id="mission-container" class="mission-container empty-state">
+                <div class="empty-message-wrap">
+                    <h2 class="cartoon-text">🛺 Sali a bordo!</h2>
+                    <p class="cartoon-text">Seleziona un passeggero per iniziare la tua missione!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLONNA DESTRA: Mockup Telefono PickMe -->
+        <section class="right-column phone-mockup-container">
+            <div class="phone-mockup">
+                <!-- Riflesso vetro -->
+                <div class="glass-reflection"></div>
+                <!-- Notch / Dynamic Island -->
+                <div class="phone-notch"></div>
+                
+                <div class="phone-screen">
+                    <!-- SPLASH SCREEN -->
+                    <div id="splash-screen" class="splash-screen">
+                        <div class="splash-content">
+                            <h1 class="splash-logo">PickMe</h1>
+                            <div class="splash-icon">🛺</div>
+                        </div>
+                    </div>
+
+                    <!-- MAIN APP UI -->
+                    <div id="main-app" class="main-app hidden">
+                        <!-- HEADER -->
+                        <div class="pickme-header">
+                            <h2 class="pickme-title">Your Activities</h2>
+                            <button class="pickme-filter-btn"><i class="fas fa-bars"></i></button>
+                        </div>
+
+                        <!-- TAB BAR -->
+                        <div class="pickme-tabs">
+                            <div class="tab">Ongoing</div>
+                            <div class="tab active">Passengers</div>
+                            <div class="tab">Notifications</div>
+                            <div class="tab">Account</div>
+                        </div>
+
+                        <!-- LISTA PASSEGGERI -->
+                        <div class="passenger-list pickme-list" id="passenger-list">
+                            <!-- Generato da JS -->
+                        </div>
+
+                        <!-- BOTTOM BAR -->
+                        <div class="pickme-bottom-bar">
+                            <div class="nav-item"><i class="fas fa-home"></i><span>Home</span></div>
+                            <div class="nav-item active"><i class="fas fa-list-ul"></i><span>Activities</span></div>
+                            <div class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></div>
+                            <div class="nav-item"><i class="fas fa-user"></i><span>Account</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Tuk-Tuk Animato Globale Fuori dal Telefono -->
+    <div class="global-animated-tuktuk">
+        <img src="assets/tuktuk.png" alt="Sri Lankan Tuk Tuk">
+    </div>
+
+    <!-- Schermata Finale -->
+    <div id="final-screen" class="final-screen hidden">
+        <div class="final-content">
+            <h1 class="cartoon-text final-title">🎓 CONGRATULAZIONI GIORGIA! 🎓</h1>
+            <p class="cartoon-text final-subtitle">Il tuo tuk-tuk è arrivato a destinazione!<br>Benvenuta nel mondo dei laureati! 🛺🌴</p>
+            <div class="fireworks"></div>
+            <div class="final-tuktuk-container">
+                <div class="final-tuktuk">🛺</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
