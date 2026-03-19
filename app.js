@@ -3,12 +3,12 @@ const state = {
     passengers: [
         { id: 1, name: 'Matteo', emoji: '🧑🏻‍🦱', image: './assets/matteo_cartoon.png', completed: false, missionId: 'quiz' },
         { id: 2, name: 'Valentina', emoji: '👩🏻', image: './assets/valentina_cartoon.png', completed: false, missionId: 'sfogliatelle' },
-        { id: 3, name: 'Luca', emoji: '🧑🏻', completed: false, missionId: 'cruciverba' },
-        { id: 4, name: 'Giulia', emoji: '👩🏼', completed: false, missionId: 'valuta' },
-        { id: 5, name: 'Marco', emoji: '🧔🏻‍♂️', completed: false, missionId: 'placeholder' },
-        { id: 6, name: 'Elena', emoji: '👩🏻‍🦰', completed: false, missionId: 'placeholder' },
-        { id: 7, name: 'Andrea', emoji: '👱🏻‍♂️', completed: false, missionId: 'placeholder' },
-        { id: 8, name: 'Chiara', emoji: '👱🏻‍♀️', completed: false, missionId: 'placeholder' }
+        { id: 3, name: 'Elena', emoji: '👩🏻', image: './assets/elena_cartoon.png', completed: false, missionId: 'cruciverba' },
+        { id: 4, name: 'Carlo', emoji: '🧗‍♂️', image: './assets/carlo_cartoon.png', completed: false, missionId: 'valuta' },
+        { id: 5, name: 'Lorenzo', emoji: '🧔🏻‍♂️', image: './assets/lorenzo_cartoon.png', completed: false, missionId: 'placeholder' },
+        { id: 6, name: 'Alessandra', emoji: '👩🏻', image: './assets/alessandra_cartoon.png', completed: false, missionId: 'placeholder' },
+        { id: 7, name: 'Anna', emoji: '👩🏻', image: './assets/anna_cartoon.png', completed: false, missionId: 'placeholder' },
+        { id: 8, name: 'Michele', emoji: '👨🏻', image: './assets/michele_cartoon.png', completed: false, missionId: 'placeholder' }
     ],
     selectedPassengerId: null
 };
