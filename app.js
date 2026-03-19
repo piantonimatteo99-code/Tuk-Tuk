@@ -184,34 +184,323 @@ function chooseSfogliatella(choice) {
 }
 
 // --- CRUCIVERBA (Mission 3) ---
-const crosswordGrid = [
-    ['S', 'P', 'A', 'D', 'A', ' '],
-    [' ', 'A', ' ', ' ', ' ', ' '],
-    ['T', 'L', 'K', 'T', 'U', 'K'], // 'PALMA' verticale incrocia 'SPADA' e 'TUKTUK'? Facciamo un layout semplice.
-    [' ', 'M', ' ', ' ', ' ', ' '],
-    [' ', 'A', ' ', ' ', ' ', ' ']
-];
+
 // Semplifichiamo per la demo: 3 parole indipendenti o incroci facili.
 // Orizzontali: SPADA (0,0), TUKTUK (2,0). Verticali: PALMA (0,1).
 const cwSolution = [
-    ['S','P','A','D','A',' '],
-    [' ','A',' ',' ',' ',' '],
-    ['T','U','K','T','U','K'],
-    [' ','M',' ',' ',' ',' '],
-    [' ','A',' ',' ',' ',' ']
+    [
+        " ",
+        " ",
+        " ",
+        "Z",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        "A",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        "I",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        "N",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        "G",
+        "I",
+        "O",
+        "R",
+        "G",
+        "I",
+        "A",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        "N",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        "G",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        "E",
+        "L",
+        "N",
+        "O",
+        "S",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        "C",
+        " ",
+        "E",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        "I",
+        " ",
+        "S",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        "O",
+        "R",
+        "E",
+        "C",
+        "C",
+        "H",
+        "I",
+        "E",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        "F",
+        " ",
+        " ",
+        "O",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        "E",
+        " ",
+        " ",
+        "G",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        "C",
+        " ",
+        " ",
+        "E",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        "A",
+        " ",
+        " ",
+        "N",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        "E",
+        " ",
+        " ",
+        " ",
+        "B",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        "R",
+        " ",
+        " ",
+        " ",
+        "I",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        "F",
+        "A",
+        "R",
+        "N",
+        "E",
+        "S",
+        "I",
+        "N",
+        "A"
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        " ",
+        "U",
+        " ",
+        " ",
+        "C",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        " ",
+        "M",
+        " ",
+        " ",
+        "O",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        "T",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        "T",
+        " ",
+        " ",
+        " "
+    ],
+    [
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        " ",
+        "O",
+        " ",
+        " ",
+        " "
+    ]
 ];
 
 function renderCrossword() {
     const cwContainer = document.getElementById('cw-grid');
     cwContainer.innerHTML = '';
+    cwContainer.style.gridTemplateColumns = `repeat(${cwSolution[0].length}, 25px)`;
     
-    for (let r = 0; r < 5; r++) {
-        for (let c = 0; c < 6; c++) {
+    for (let r = 0; r < cwSolution.length; r++) {
+        for (let c = 0; c < cwSolution[r].length; c++) {
             const char = cwSolution[r][c];
             if (char === ' ') {
-                cwContainer.innerHTML += `<div class="cw-cell empty"></div>`;
+                cwContainer.innerHTML += `<div class="cw-cell empty" style="width:25px;height:25px;min-width:25px;min-height:25px;"></div>`;
             } else {
-                cwContainer.innerHTML += `<input type="text" class="cw-cell input-cell" data-r="${r}" data-c="${c}" maxlength="1" onkeyup="this.value=this.value.toUpperCase(); checkCrossword()">`;
+                cwContainer.innerHTML += `<input type="text" class="cw-cell input-cell" style="width:25px;height:25px;min-width:25px;min-height:25px;font-size:1rem;padding:0;" data-r="${r}" data-c="${c}" maxlength="1" onkeyup="this.value=this.value.toUpperCase(); checkCrossword()">`;
             }
         }
     }
@@ -533,15 +822,14 @@ function startMission(missionId) {
                     <div class="crossword-grid" id="cw-grid"></div>
                     <div class="cw-clues">
                         <h3>Orizzontali</h3>
-                        <ul>
-                            <li>Arma da taglio (5)</li>
-                            <li>Trasporto tipico cingalese (6)</li>
+                        <ul style="font-size: 0.9rem; text-align: left;">
+                            <li><b>FARNESINA</b>: Mentre a Dubai il tempo passava, lei un aiuto invano cercava...</li><li><b>ORECCHIE</b>: La tua mamma poteva farti alta... proprio delle belle...</li><li><b>GIORGIA</b>: Ammettere uno sbaglio... persona che non lo accetta</li><li><b>ELNOS</b>: Quel posto off limits durante il weekend...</li>
                         </ul>
                         <h3>Verticali</h3>
-                        <ul>
-                            <li>Albero tropicale (5)</li>
+                        <ul style="font-size: 0.9rem; text-align: left;">
+                            <li><b>BISCOTTO</b>: Mentre la glassa decora il Natale... sfoggi il tuo level...</li><li><b>COGENERA</b>: Dopo l'inglese che ti dava pena nera...</li><li><b>CIOFECA</b>: Una cosa che non metteresti mai al collo</li><li><b>INGLESE</b>: Alle superiori ti faceva penare... proprio con lui ti laurei...</li><li><b>ZAINO</b>: Se ti guardo da dietro si vede solo lui e non te</li><li><b>RUM</b>: Il regalo per tua mamma... terminato</li>
                         </ul>
-                    </div>
+</div>
                     <div id="cw-success-msg"></div>
                 </div>
             </div>
@@ -692,15 +980,14 @@ function startMission(missionId) {
                     <div class="crossword-grid" id="cw-grid"></div>
                     <div class="cw-clues">
                         <h3>Orizzontali</h3>
-                        <ul>
-                            <li>Arma da taglio (5)</li>
-                            <li>Trasporto tipico cingalese (6)</li>
+                        <ul style="font-size: 0.9rem; text-align: left;">
+                            <li><b>FARNESINA</b>: Mentre a Dubai il tempo passava, lei un aiuto invano cercava...</li><li><b>ORECCHIE</b>: La tua mamma poteva farti alta... proprio delle belle...</li><li><b>GIORGIA</b>: Ammettere uno sbaglio... persona che non lo accetta</li><li><b>ELNOS</b>: Quel posto off limits durante il weekend...</li>
                         </ul>
                         <h3>Verticali</h3>
-                        <ul>
-                            <li>Albero tropicale (5)</li>
+                        <ul style="font-size: 0.9rem; text-align: left;">
+                            <li><b>BISCOTTO</b>: Mentre la glassa decora il Natale... sfoggi il tuo level...</li><li><b>COGENERA</b>: Dopo l'inglese che ti dava pena nera...</li><li><b>CIOFECA</b>: Una cosa che non metteresti mai al collo</li><li><b>INGLESE</b>: Alle superiori ti faceva penare... proprio con lui ti laurei...</li><li><b>ZAINO</b>: Se ti guardo da dietro si vede solo lui e non te</li><li><b>RUM</b>: Il regalo per tua mamma... terminato</li>
                         </ul>
-                    </div>
+</div>
                     <div id="cw-success-msg"></div>
                 </div>
             </div>
