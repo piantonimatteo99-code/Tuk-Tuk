@@ -128,7 +128,9 @@ function renderQuiz() {
 
     // Turno: le domande pari (0, 2, 4) sono per Giorgia, le dispari (1, 3) per lo sfidante
     const isGiorgiaTurn = currentQuizIndex % 2 === 0;
-    const currentAvatar = isGiorgiaTurn ? '👸🏻' : passenger.emoji;
+    const currentAvatarHTML = isGiorgiaTurn
+        ? `<img src="./assets/giorgia_cartoon.png" alt="Giorgia" style="width:70px;height:70px;object-fit:cover;border-radius:50%;border:3px solid var(--color-gold);">` 
+        : `<div style="width:70px;height:70px;border-radius:50%;overflow:hidden;display:inline-block;">${getAvatarHTML(passenger)}</div>`;
     const currentName = isGiorgiaTurn ? 'Giorgia' : passenger.name;
 
     const q = quizData[currentQuizIndex];
@@ -137,7 +139,7 @@ function renderQuiz() {
             <div class="quiz-progress-bar" style="width: ${(currentQuizIndex / quizData.length) * 100}%"></div>
         </div>
         <div class="quiz-turn-indicator" style="text-align:center; margin-bottom:1rem;">
-            <div style="font-size:3rem; margin-bottom:0.5rem;">${currentAvatar}</div>
+            <div style="margin-bottom:0.5rem;">${currentAvatarHTML}</div>
             <h3 class="cartoon-text" style="color:var(--color-blue); text-shadow:none;">Tocca a ${currentName}!</h3>
         </div>
         <div class="quiz-question-card">
@@ -175,9 +177,8 @@ function chooseSfogliatella(choice) {
 }
 
 // --- CRUCIVERBA (Mission 3) ---
-
-// Semplifichiamo per la demo: 3 parole indipendenti o incroci facili.
-// Orizzontali: SPADA (0,0), TUKTUK (2,0). Verticali: PALMA (0,1).
+// cwSolution è la griglia completa con lettere e spazi
+// cwPlaced è la lista di parole posizionate con r, c, d (0=orizzontale, 1=verticale)
 const cwSolution = [
     [
         " ",
@@ -480,49 +481,218 @@ const cwSolution = [
     ]
 ];
 
+// Parole posizionate nella griglia (da cw_data_utf8.json placed array)
+const cwPlaced = [
+    { word: "FARNESINA", clue: "Mentre a Dubai il tempo passava, lei un aiuto invano cercava. Chiamava Roma per informazioni, ma riceveva solo delusioni. Chissà cosa quell'ente combina, la risposta è...", r: 17, c: 2, d: 0 },
+    { word: "BISCOTTO",  clue: "Mentre la glassa decora il Natale, sfoggi il tuo 'level' internazionale. Purtroppo una vittima c'è stata ed è il...", r: 15, c: 7, d: 1 },
+    { word: "COGENERA",  clue: "Dopo l'inglese che ti dava pena nera, ad aprile inizia qui la tua carriera. Sette lettere per il luogo che ti aspetta fiera", r: 10, c: 3, d: 1 },
+    { word: "ORECCHIE",  clue: "La tua mamma poteva farti alta ma ha deciso di darti proprio delle belle...", r: 10, c: 0, d: 0 },
+    { word: "CIOFECA",   clue: "Una cosa che non metteresti mai al collo", r: 8,  c: 0, d: 1 },
+    { word: "INGLESE",   clue: "Alle superiori ti faceva penare, verbi e parole da ricordare. Tu dicevi: 'Non fa per me!', ma proprio con lui ti laurei… cos'è?", r: 4,  c: 2, d: 1 },
+    { word: "GIORGIA",   clue: "Ammettere uno sbaglio è una brutta bestia, chi è la persona che di più non lo accetta?", r: 4,  c: 1, d: 0 },
+    { word: "ZAINO",     clue: "Se ti guardo da dietro si vede solo lui e non te", r: 0,  c: 3, d: 1 },
+    { word: "ELNOS",     clue: "Quel posto che assolutamente off limits durante il weekend. Mamma mia quanta gente.", r: 7,  c: 1, d: 0 },
+    { word: "RUM",       clue: "Il regalo per tua mamma, scuro e prelibato: una sera a casa tua… l'abbiamo terminato", r: 17, c: 4, d: 1 }
+];
+
+// Stato del cruciverba interattivo
+let cwActiveClueIndex = 0;    // indice in cwClueList (lista navigabile)
+let cwClueList = [];           // array { word, clue, r, c, d, number } ordinato
+let cwActiveCells = [];        // celle evidenziate
+let cwDirection = 0;           // 0 = orizzontale attivo, 1 = verticale
+
+function buildCwClueList() {
+    // costruisce lista con indici numeri in ordine di apparizione (riga per riga, poi colonna)
+    let numbered = [];
+    const cellNumMap = {};
+    let counter = 1;
+
+    // sort placed: prima per riga, poi per colonna
+    const sorted = [...cwPlaced].sort((a, b) => a.r !== b.r ? a.r - b.r : a.c - b.c);
+    sorted.forEach(p => {
+        const key = p.r + '_' + p.c;
+        if (!cellNumMap[key]) cellNumMap[key] = counter++;
+        numbered.push({ ...p, number: cellNumMap[key] });
+    });
+    return { clueList: numbered, cellNumMap };
+}
+
 function renderCrossword() {
+    const { clueList, cellNumMap } = buildCwClueList();
+    cwClueList = clueList;
+    cwActiveClueIndex = 0;
+
     const cwContainer = document.getElementById('cw-grid');
+    const cols = cwSolution[0].length;
+    const rows = cwSolution.length;
+    const cellSize = Math.max(22, Math.min(32, Math.floor(270 / cols)));
+
     cwContainer.innerHTML = '';
-    cwContainer.style.gridTemplateColumns = `repeat(${cwSolution[0].length}, 25px)`;
-    
-    for (let r = 0; r < cwSolution.length; r++) {
-        for (let c = 0; c < cwSolution[r].length; c++) {
+    cwContainer.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+    cwContainer.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
             const char = cwSolution[r][c];
             if (char === ' ') {
-                cwContainer.innerHTML += `<div class="cw-cell empty" style="width:25px;height:25px;min-width:25px;min-height:25px;"></div>`;
+                const blk = document.createElement('div');
+                blk.className = 'cw-cell empty';
+                blk.style.cssText = `width:${cellSize}px;height:${cellSize}px;`;
+                cwContainer.appendChild(blk);
             } else {
-                cwContainer.innerHTML += `<input type="text" class="cw-cell input-cell" style="width:25px;height:25px;min-width:25px;min-height:25px;font-size:1rem;padding:0;" data-r="${r}" data-c="${c}" maxlength="1" onkeyup="this.value=this.value.toUpperCase(); checkCrossword()">`;
+                const num = cellNumMap[r + '_' + c];
+                const wrapper = document.createElement('div');
+                wrapper.className = 'cw-cell-wrapper';
+                wrapper.style.cssText = `width:${cellSize}px;height:${cellSize}px;position:relative;`;
+
+                if (num) {
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'cw-cell-num';
+                    numSpan.textContent = num;
+                    wrapper.appendChild(numSpan);
+                }
+
+                const inp = document.createElement('input');
+                inp.type = 'text';
+                inp.className = 'cw-cell input-cell';
+                inp.setAttribute('data-r', r);
+                inp.setAttribute('data-c', c);
+                inp.maxLength = 1;
+                inp.style.cssText = `width:${cellSize}px;height:${cellSize}px;font-size:${Math.max(10, cellSize - 12)}px;padding:0;position:absolute;top:0;left:0;`;
+
+                inp.addEventListener('input', function() {
+                    this.value = this.value.toUpperCase();
+                    checkCrossword();
+                    // auto-advance to next cell in active clue
+                    cwAdvanceFocus(r, c);
+                });
+                inp.addEventListener('focus', function() {
+                    // find which clue this belongs to and activate it
+                    cwSelectCellClue(r, c);
+                });
+                inp.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value === '') {
+                        cwRetreatFocus(r, c);
+                    }
+                });
+
+                wrapper.appendChild(inp);
+                cwContainer.appendChild(wrapper);
             }
         }
     }
-    
-    // Pulsante fallback manuale visibile sempre
-    document.getElementById('cw-success-msg').innerHTML = `
-        <button class="complete-btn" style="margin-top:1.5rem; background:var(--color-green);" onclick="completaCruciverba()">
-            ✅ Cruciverba Completato!
-        </button>
+
+    cwHighlightClue(0);
+    cwUpdateCluePanel();
+}
+
+function cwSelectCellClue(r, c) {
+    // find clues that pass through this cell
+    const matching = cwClueList.filter(cl => {
+        if (cl.d === 0) return cl.r === r && c >= cl.c && c < cl.c + cl.word.length;
+        else            return cl.c === c && r >= cl.r && r < cl.r + cl.word.length;
+    });
+    if (matching.length === 0) return;
+    // prefer same direction as current, else switch
+    const sameDir = matching.find(cl => cl.d === cwDirection);
+    const chosen = sameDir || matching[0];
+    cwDirection = chosen.d;
+    const idx = cwClueList.indexOf(chosen);
+    cwActiveClueIndex = idx;
+    cwHighlightClue(idx);
+    cwUpdateCluePanel();
+}
+
+function cwHighlightClue(idx) {
+    // remove previous highlights
+    document.querySelectorAll('.cw-cell.cw-highlighted, .cw-cell.cw-active').forEach(el => {
+        el.classList.remove('cw-highlighted', 'cw-active');
+    });
+    if (!cwClueList[idx]) return;
+    const cl = cwClueList[idx];
+    cwActiveCells = [];
+    for (let i = 0; i < cl.word.length; i++) {
+        const r = cl.d === 0 ? cl.r : cl.r + i;
+        const c = cl.d === 0 ? cl.c + i : cl.c;
+        const inp = document.querySelector(`.input-cell[data-r="${r}"][data-c="${c}"]`);
+        if (inp) {
+            inp.classList.add('cw-highlighted');
+            cwActiveCells.push(inp);
+        }
+    }
+    // focus first empty cell
+    const firstEmpty = cwActiveCells.find(i => !i.value);
+    if (firstEmpty) setTimeout(() => firstEmpty.focus(), 50);
+    else if (cwActiveCells[0]) setTimeout(() => cwActiveCells[0].focus(), 50);
+}
+
+function cwAdvanceFocus(r, c) {
+    if (!cwClueList[cwActiveClueIndex]) return;
+    const cl = cwClueList[cwActiveClueIndex];
+    let nextR, nextC;
+    if (cl.d === 0) { nextR = r; nextC = c + 1; }
+    else            { nextR = r + 1; nextC = c; }
+    const next = document.querySelector(`.input-cell[data-r="${nextR}"][data-c="${nextC}"]`);
+    if (next) next.focus();
+}
+
+function cwRetreatFocus(r, c) {
+    if (!cwClueList[cwActiveClueIndex]) return;
+    const cl = cwClueList[cwActiveClueIndex];
+    let prevR, prevC;
+    if (cl.d === 0) { prevR = r; prevC = c - 1; }
+    else            { prevR = r - 1; prevC = c; }
+    const prev = document.querySelector(`.input-cell[data-r="${prevR}"][data-c="${prevC}"]`);
+    if (prev) { prev.focus(); prev.value = ''; }
+}
+
+function cwNavigate(delta) {
+    cwActiveClueIndex = (cwActiveClueIndex + delta + cwClueList.length) % cwClueList.length;
+    cwDirection = cwClueList[cwActiveClueIndex].d;
+    cwHighlightClue(cwActiveClueIndex);
+    cwUpdateCluePanel();
+}
+
+function cwUpdateCluePanel() {
+    const cl = cwClueList[cwActiveClueIndex];
+    if (!cl) return;
+    const dirLabel = cl.d === 0 ? '↔ ORIZZONTALE' : '↕ VERTICALE';
+    const dirColor = cl.d === 0 ? 'var(--color-blue)' : 'var(--color-green)';
+    const panel = document.getElementById('cw-clue-panel');
+    if (!panel) return;
+    panel.innerHTML = `
+        <div class="cw-nav-bar">
+            <button class="cw-nav-btn" onclick="cwNavigate(-1)">◀</button>
+            <div class="cw-clue-display">
+                <span class="cw-clue-dir" style="color:${dirColor};">${dirLabel}</span>
+                <span class="cw-clue-num">${cl.number}.</span>
+                <span class="cw-clue-text">${cl.clue}</span>
+            </div>
+            <button class="cw-nav-btn" onclick="cwNavigate(1)">▶</button>
+        </div>
+        <div class="cw-clue-progress">${cwActiveClueIndex + 1} / ${cwClueList.length}</div>
     `;
 }
 
 function checkCrossword() {
     const inputs = document.querySelectorAll('.input-cell');
     let allCorrect = true;
+    let totalFilled = 0;
     
     inputs.forEach(input => {
-        const r = input.getAttribute('data-r');
-        const c = input.getAttribute('data-c');
+        const r = parseInt(input.getAttribute('data-r'));
+        const c = parseInt(input.getAttribute('data-c'));
         const expected = cwSolution[r][c];
-        
         if (input.value.toUpperCase() === expected) {
             input.classList.add('correct');
+            if (input.value) totalFilled++;
         } else {
             input.classList.remove('correct');
             allCorrect = false;
         }
     });
     
-    // Scatta Outro automaticamente se tutto è corretto
-    if (inputs.length > 0 && Array.from(inputs).every(i => i.value !== '') && allCorrect) {
+    if (inputs.length > 0 && allCorrect && totalFilled === inputs.length) {
         completaCruciverba();
     }
 }
@@ -616,7 +786,7 @@ function pickSnack(side) {
 
     if (snackState.turn === 'giorgia') {
         snackState.giorgiaChoice = side;
-        document.getElementById(`avatar-${side}`).innerHTML = `<span style="font-size:2rem;">👸🏻</span>`;
+        document.getElementById(`avatar-${side}`).innerHTML = `<img src="./assets/giorgia_cartoon.png" alt="Giorgia" style="width:40px;height:40px;object-fit:cover;border-radius:50%;">`;
         status.innerText = `Ora tocca a ${challenger.name}!`;
         snackState.turn = 'sfidante';
     } else if (snackState.turn === 'sfidante') {
@@ -809,21 +979,13 @@ function startMission(missionId) {
                 <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
                 <div class="mission-title">📝 Il Gran Cruciverba</div>
             </div>
-            <div class="mission-body">
-                <div class="crossword-container">
+            <div class="mission-body cw-mission-body">
+                <p class="cartoon-text" style="color:var(--color-blue); text-shadow:none; text-align:center; font-size:0.95rem; margin-bottom:0.5rem;">📌 Collaborate con Giorgia per risolvere il cruciverba!</p>
+                <div class="cw-grid-scroll">
                     <div class="crossword-grid" id="cw-grid"></div>
-                    <div class="cw-clues">
-                        <h3>Orizzontali</h3>
-                        <ul style="font-size: 0.9rem; text-align: left;">
-                            <li><b>FARNESINA</b>: Mentre a Dubai il tempo passava, lei un aiuto invano cercava...</li><li><b>ORECCHIE</b>: La tua mamma poteva farti alta... proprio delle belle...</li><li><b>GIORGIA</b>: Ammettere uno sbaglio... persona che non lo accetta</li><li><b>ELNOS</b>: Quel posto off limits durante il weekend...</li>
-                        </ul>
-                        <h3>Verticali</h3>
-                        <ul style="font-size: 0.9rem; text-align: left;">
-                            <li><b>BISCOTTO</b>: Mentre la glassa decora il Natale... sfoggi il tuo level...</li><li><b>COGENERA</b>: Dopo l'inglese che ti dava pena nera...</li><li><b>CIOFECA</b>: Una cosa che non metteresti mai al collo</li><li><b>INGLESE</b>: Alle superiori ti faceva penare... proprio con lui ti laurei...</li><li><b>ZAINO</b>: Se ti guardo da dietro si vede solo lui e non te</li><li><b>RUM</b>: Il regalo per tua mamma... terminato</li>
-                        </ul>
-</div>
-                    <div id="cw-success-msg"></div>
                 </div>
+                <div id="cw-clue-panel" class="cw-clue-panel"></div>
+                <div id="cw-success-msg"></div>
             </div>
         `;
     }
@@ -849,7 +1011,7 @@ function startMission(missionId) {
                 
                 <div style="display:flex; gap:1.5rem; margin-top:1rem; width:100%; justify-content:center;">
                     <div style="text-align:center;">
-                        <div style="font-size:3rem; margin-bottom:5px;">👸🏻</div>
+                        <div style="width:60px;height:60px;margin:0 auto 5px;"><img src="./assets/giorgia_cartoon.png" alt="Giorgia" style="width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid var(--color-gold);"></div>
                         <label style="display:block; font-weight:bold;">Giorgia</label>
                         <input type="number" id="sfida-giorgia" style="width:120px; padding:10px; font-size:1.2rem; text-align:center; border:3px solid #000; border-radius:10px;" placeholder="LKR">
                     </div>
