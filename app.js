@@ -785,6 +785,40 @@ function stopZainoTimer() {
     }
 }
 
+// --- MISSIONE REGALO (Mission 8) ---
+let regaloTimer = null;
+let regaloTimeLeft = 90;
+
+function startRegaloMission() {
+    regaloTimeLeft = 90;
+    const timerDisplay = document.getElementById('regalo-timer');
+    if (!timerDisplay) return;
+
+    if (regaloTimer) clearInterval(regaloTimer);
+
+    regaloTimer = setInterval(() => {
+        regaloTimeLeft--;
+        timerDisplay.innerText = regaloTimeLeft + "s";
+        
+        if (regaloTimeLeft <= 0) {
+            clearInterval(regaloTimer);
+            const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+            showMissionOutro("Bocciati! 😱", "Tempo scaduto! Non siete riusciti a scartare il regalo in tempo.", false, passenger);
+        }
+    }, 1000);
+}
+
+function stopRegaloTimer() {
+    if (regaloTimer) {
+        clearInterval(regaloTimer);
+        regaloTimer = null;
+        if (regaloTimeLeft > 0) {
+            const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+            showMissionOutro("Regalo Scartato! 🎁", `L'avete aperto con ${regaloTimeLeft}s di anticipo!`, true, passenger);
+        }
+    }
+}
+
 // --- MISSIONE SNACK (Mission 4) ---
 let snackState = {
     giorgiaChoice: null,
