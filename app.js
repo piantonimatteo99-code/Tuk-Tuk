@@ -120,18 +120,9 @@ function renderQuiz() {
         let title = passed ? "🎉 Patente Ottenuta!" : "😱 Bocciati!";
         let msg = passed 
             ? `Siete un team perfetto! Errori commessi: <strong>${quizErrors}</strong> / 1 max.`
-            : `Avete fatto <strong>${quizErrors}</strong> errori (massimo 1 consentito). Riprova!`;
+            : `Avete fatto <strong>${quizErrors}</strong> errori (massimo 1 consentito).`;
 
-        if (!passed) {
-             document.getElementById('quiz-content').innerHTML = `
-                <h2 class="cartoon-text text-error" style="font-size:2.5rem; margin-bottom:1rem;">${title}</h2>
-                <p style="font-size:1.2rem;">${msg}</p>
-                <button class="complete-btn" style="background:#2196F3; margin-top:20px;" onclick="resetQuiz()">Riprova Quiz</button>
-             `;
-             return;
-        }
-        
-        showMissionOutro(title, msg, true, passenger);
+        showMissionOutro(title, msg, passed, passenger);
         return;
     }
 
@@ -595,7 +586,8 @@ function startZainoMission() {
         
         if (zainoTimeLeft <= 0) {
             clearInterval(zainoTimer);
-            document.getElementById('zaino-status').innerHTML = `<h2 class="cartoon-text text-error">Tempo scaduto! 😱</h2>`;
+            const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
+            showMissionOutro("Bocciati! 😱", "Tempo scaduto! Non siete riusciti a preparare gli zaini.", false, passenger);
         }
     }, 1000);
 }
