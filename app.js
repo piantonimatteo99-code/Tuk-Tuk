@@ -625,7 +625,7 @@ function pickSnack(side) {
              return;
         }
         snackState.sfidanteChoice = side;
-        document.getElementById(`avatar-${side}`).innerHTML = `<span style="font-size:2rem;">${challenger.emoji}</span>`;
+        document.getElementById(`avatar-${side}`).innerHTML = `<div style="width:40px;height:40px;margin:0 auto;border-radius:50%;overflow:hidden;">${getAvatarHTML(challenger)}</div>`;
         
         // Risultato: Sinistra è piccante
         const spicySide = 'left';
@@ -676,8 +676,8 @@ function hitScimmia(index, player) {
     
     // Mostra avatar di chi l'ha colpita
     const clickerDiv = document.getElementById(`scimmia-clicker-${index}`);
-    const avatar = player === 'giorgia' ? '👸🏻' : passenger.emoji;
-    clickerDiv.innerHTML = `<div style="font-size:2rem; animation: bounce 0.5s;">${avatar}</div>`;
+    const avatar = player === 'giorgia' ? '👸🏻' : `<div style="width:40px;height:40px;margin:0 auto;display:inline-block;vertical-align:middle;border-radius:50%;overflow:hidden;line-height:1;">${getAvatarHTML(passenger)}</div>`;
+    clickerDiv.innerHTML = `<div style="font-size:2rem; animation: bounce 0.5s; display:flex; justify-content:center; align-items:center;">${avatar}</div>`;
     
     // Controllo fine partita
     const hitsCount = scimmieHitStatus.filter(x => x !== null).length;
@@ -785,7 +785,7 @@ function startMission(missionId) {
     else if (currentMissionId === 'sfogliatelle') {
         missionHTML = `
             <div class="mission-header">
-                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
                 <div class="mission-title">🥐 Sfida Sfogliatelle</div>
             </div>
             <div class="mission-body">
@@ -806,7 +806,7 @@ function startMission(missionId) {
     else if (currentMissionId === 'cruciverba') {
         missionHTML = `
             <div class="mission-header">
-                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
                 <div class="mission-title">📝 Il Gran Cruciverba</div>
             </div>
             <div class="mission-body">
@@ -831,7 +831,7 @@ function startMission(missionId) {
         isMissionDisabled = true;
         missionHTML = `
             <div class="mission-header">
-                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
                 <div class="mission-title">💱 Cambio Valuta (EUR-LKR)</div>
             </div>
             <div class="mission-body">
@@ -855,7 +855,7 @@ function startMission(missionId) {
                     </div>
                     <div style="align-self:center; font-size:2rem; font-weight:bold;">VS</div>
                     <div style="text-align:center;">
-                        <div style="font-size:3rem; margin-bottom:5px;">${passenger.emoji}</div>
+                        <div style="width:60px; height:60px; margin:0 auto; margin-bottom:5px; border-radius:50%; overflow:hidden;">${getAvatarHTML(passenger)}</div>
                         <label style="display:block; font-weight:bold;">${passenger.name}</label>
                         <input type="number" id="sfida-sfidante" style="width:120px; padding:10px; font-size:1.2rem; text-align:center; border:3px solid #000; border-radius:10px;" placeholder="LKR">
                     </div>
@@ -888,7 +888,7 @@ function startMission(missionId) {
         snackState = { giorgiaChoice: null, sfidanteChoice: null, turn: 'giorgia' };
         missionHTML = `
             <div class="mission-header">
-                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
                 <div class="mission-title">🌶️ Sfida allo Snack Piccante</div>
             </div>
             <div class="mission-body">
@@ -936,8 +936,10 @@ function startMission(missionId) {
             <div class="mission-body">
                 <p class="cartoon-text" style="color:var(--color-blue); text-shadow:none; text-align:center;">Colpisci le scimmie! Chi ne colpisce di più vince!</p>
                 
-                <div id="scimmia-status" style="text-align:center; margin-bottom:1rem; min-height:30px;">
-                    <span style="font-weight:bold; font-size:1.2rem;">👸🏻 Giorgia VS ${passenger.emoji} ${passenger.name}</span>
+                <div id="scimmia-status" style="display:flex; justify-content:center; align-items:center; margin-bottom:1rem; min-height:30px; gap:8px;">
+                    <span style="font-weight:bold; font-size:1.2rem; display:flex; align-items:center; gap:5px;">👸🏻 Giorgia</span> 
+                    <span style="font-weight:bold; font-size:1.2rem; margin:0 5px;">VS</span> 
+                    <span style="font-weight:bold; font-size:1.2rem; display:flex; align-items:center; gap:5px;"><div style="width:30px;height:30px;border-radius:50%;overflow:hidden;">${getAvatarHTML(passenger)}</div> ${passenger.name}</span>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; gap:10px; margin-top:1rem;">
@@ -951,8 +953,8 @@ function startMission(missionId) {
                                 <!-- avatar apparirà qui -->
                             </div>
                             <div style="display:flex; gap:5px; justify-content:center;">
-                                <button style="flex:1; padding:5px; font-size:1.5rem; background:var(--color-green); border:2px solid #000; border-radius:5px; cursor:pointer;" onclick="hitScimmia(${i}, 'giorgia')">👸🏻</button>
-                                <button style="flex:1; padding:5px; font-size:1.5rem; background:var(--color-orange); border:2px solid #000; border-radius:5px; cursor:pointer;" onclick="hitScimmia(${i}, 'sfidante')">${passenger.emoji}</button>
+                                <button style="flex:1; padding:5px; font-size:1.5rem; background:var(--color-green); border:2px solid #000; border-radius:5px; cursor:pointer; display:flex; justify-content:center; align-items:center;" onclick="hitScimmia(${i}, 'giorgia')">👸🏻</button>
+                                <button style="flex:1; padding:5px; font-size:1.5rem; background:var(--color-orange); border:2px solid #000; border-radius:5px; cursor:pointer; display:flex; justify-content:center; align-items:center;" onclick="hitScimmia(${i}, 'sfidante')"><div style="width:30px;height:30px;pointer-events:none;border-radius:50%;overflow:hidden;">${getAvatarHTML(passenger)}</div></button>
                             </div>
                         </div>
                     `).join('')}
@@ -963,7 +965,7 @@ function startMission(missionId) {
     else if (currentMissionId === 'cruciverba') {
         missionHTML = `
             <div class="mission-header">
-                <div class="p-avatar" style="width:50px; height:50px; font-size:2rem;">${passenger.emoji}</div>
+                <div class="p-avatar" style="width:50px; height:50px; overflow:hidden;">${getAvatarHTML(passenger)}</div>
                 <div class="mission-title">📝 Il Gran Cruciverba</div>
             </div>
             <div class="mission-body">
