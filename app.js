@@ -560,20 +560,30 @@ function renderCrossword() {
                 inp.maxLength = 1;
                 inp.style.cssText = `width:${cellSize}px;height:${cellSize}px;font-size:${Math.max(10, cellSize - 12)}px;padding:0;position:absolute;top:0;left:0;`;
 
+                let _cwBackspace = false;
+                inp.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace') {
+                        _cwBackspace = true;
+                        if (this.value === '') {
+                            e.preventDefault();
+                            cwRetreatFocus(r, c);
+                        }
+                        // if value is non-empty, let browser clear it; input event will fire without advancing
+                    } else {
+                        _cwBackspace = false;
+                    }
+                });
                 inp.addEventListener('input', function() {
                     this.value = this.value.toUpperCase();
                     checkCrossword();
-                    // auto-advance to next cell in active clue
-                    cwAdvanceFocus(r, c);
+                    // Only auto-advance when actually typing a letter, not when deleting
+                    if (!_cwBackspace) {
+                        cwAdvanceFocus(r, c);
+                    }
+                    _cwBackspace = false;
                 });
                 inp.addEventListener('focus', function() {
-                    // find which clue this belongs to and activate it
                     cwSelectCellClue(r, c);
-                });
-                inp.addEventListener('keydown', function(e) {
-                    if (e.key === 'Backspace' && this.value === '') {
-                        cwRetreatFocus(r, c);
-                    }
                 });
 
                 wrapper.appendChild(inp);
@@ -722,11 +732,13 @@ function checkValuta() {
     const passenger = state.passengers.find(p => p.id === state.selectedPassengerId);
     
     let winText, winIcon;
+    const giorgiaAvatarHTML = `<img src="./assets/giorgia_cartoon.png" alt="Giorgia" style="width:50px;height:50px;object-fit:cover;border-radius:50%;vertical-align:middle;border:2px solid gold;">`;
+    const sfidanteAvatarHTML = passenger ? `<div style="width:50px;height:50px;display:inline-block;vertical-align:middle;border-radius:50%;overflow:hidden;border:2px solid var(--color-orange);">${getAvatarHTML(passenger)}</div>` : '🏆';
     if (gDiff < sDiff) {
-        winText = 'Vince Giorgia! 👸🏻';
+        winText = `Vince Giorgia! ${giorgiaAvatarHTML}`;
         winIcon = '🎉';
     } else if (sDiff < gDiff) {
-        winText = `Vince lo Sfidante! ${passenger ? passenger.emoji : '🏆'}`;
+        winText = `Vince lo Sfidante! ${sfidanteAvatarHTML}`;
         winIcon = '😱';
     } else {
         winText = 'Pareggio Esatto! 🤝';
@@ -846,8 +858,10 @@ function hitScimmia(index, player) {
     
     // Mostra avatar di chi l'ha colpita
     const clickerDiv = document.getElementById(`scimmia-clicker-${index}`);
-    const avatar = player === 'giorgia' ? '👸🏻' : `<div style="width:40px;height:40px;margin:0 auto;display:inline-block;vertical-align:middle;border-radius:50%;overflow:hidden;line-height:1;">${getAvatarHTML(passenger)}</div>`;
-    clickerDiv.innerHTML = `<div style="font-size:2rem; animation: bounce 0.5s; display:flex; justify-content:center; align-items:center;">${avatar}</div>`;
+    const avatarInner = player === 'giorgia'
+        ? `<img src="./assets/giorgia_cartoon.png" alt="Giorgia" style="width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid gold;">`
+        : `<div style="width:44px;height:44px;margin:0 auto;display:inline-block;vertical-align:middle;border-radius:50%;overflow:hidden;line-height:1;">${getAvatarHTML(passenger)}</div>`;
+    clickerDiv.innerHTML = `<div style="animation: bounce 0.5s; display:flex; justify-content:center; align-items:center;">${avatarInner}</div>`;
     
     // Controllo fine partita
     const hitsCount = scimmieHitStatus.filter(x => x !== null).length;
